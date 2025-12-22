@@ -4496,6 +4496,13 @@ object Form1: TForm1
           Caption = 'Sprite'
           OnClick = Sprite1Click
         end
+        object N24: TMenuItem
+          Caption = '-'
+        end
+        object LDDfile1: TMenuItem
+          Caption = 'LDD file'
+          OnClick = LDDfile1Click
+        end
       end
       object N5: TMenuItem
         Caption = '-'

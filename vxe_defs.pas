@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2018 by Jim Valavanis
+//  Copyright (C) 2013-2025 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -15,7 +15,7 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
+//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 //
 // DESCRIPTION:
@@ -68,6 +68,9 @@ var
   opt_macromenuhistory7: bigstring_t;
   opt_macromenuhistory8: bigstring_t;
   opt_macromenuhistory9: bigstring_t;
+  opt_lddfillmodel: Boolean = False;
+  opt_lddthickenmodel: Boolean = True;
+  opt_lddgeneratesupports: Boolean = True;
   spritesavetype: string = 'WAD';
   spritesavepalette: string = 'DOOM';
   spriteangles: integer = 8;
@@ -89,7 +92,7 @@ uses
   SysUtils, Classes;
 
 const
-  NUMSETTINGS = 40;
+  NUMSETTINGS = 44;
 
 type
   TSettingsType = (tstDevider, tstInteger, tstBoolean, tstString, tstBigString);
@@ -301,6 +304,26 @@ var
       desc: 'SILENTMACROS';
       typeof: tstBoolean;
       location: @opt_silentmacros;
+    ),
+    (
+      desc: '[LDD Export]';
+      typeof: tstDevider;
+      location: nil;
+    ),
+    (
+      desc: 'LDDFILLMODEL';
+      typeof: tstBoolean;
+      location: @opt_lddfillmodel;
+    ),
+    (
+      desc: 'LDDTHICKENMODEL';
+      typeof: tstBoolean;
+      location: @opt_lddthickenmodel;
+    ),
+    (
+      desc: 'LDDGENERATESUPPORTS';
+      typeof: tstBoolean;
+      location: @opt_lddgeneratesupports;
     )
 
   );

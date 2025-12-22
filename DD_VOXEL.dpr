@@ -138,7 +138,10 @@ uses
   uPSR_stdctrls in 'uPSR_stdctrls.pas',
   uPSC_dll in 'uPSC_dll.pas',
   uPSR_dll in 'uPSR_dll.pas',
-  IFSI_Dialogs in 'IFSI_Dialogs.pas';
+  IFSI_Dialogs in 'IFSI_Dialogs.pas',
+  vxe_ldd in 'vxe_ldd.pas',
+  vxe_lddconsts in 'vxe_lddconsts.pas',
+  frm_exportldd in 'frm_exportldd.pas' {ExportLDDForm};
 
 {$R *.res}
 

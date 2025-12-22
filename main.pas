@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2022 by Jim Valavanis
+//  Copyright (C) 2013-2025 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -307,6 +307,8 @@ type
     MacroMenuHistoryItem7: TMenuItem;
     MacroMenuHistoryItem8: TMenuItem;
     MacroMenuHistoryItem9: TMenuItem;
+    N24: TMenuItem;
+    LDDfile1: TMenuItem;
     procedure FormCreate(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure NewButton1Click(Sender: TObject);
@@ -432,6 +434,7 @@ type
     procedure ShortCutTimerTimer(Sender: TObject);
     procedure RunMacroClick(Sender: TObject);
     procedure Macros1Click(Sender: TObject);
+    procedure LDDfile1Click(Sender: TObject);
   private
     { Private declarations }
     spritefilename: string;
@@ -550,7 +553,10 @@ uses
   frm_selectpalette,
   frm_editor,
   vxe_quantize,
-  psv_voxel;
+  psv_voxel,
+  vxe_ldd,
+  vxe_lddconsts,
+  frm_exportldd;
 
 {$R *.dfm}
 
@@ -1366,7 +1372,7 @@ procedure TForm1.AboutButton1Click(Sender: TObject);
 begin
   InfoMessage(
       Format(
-        '%s'#13#10'Version %s'#13#10#13#10'A tool for creating VOXELS for the DelphiDoom engine.'#13#10'© 2013 - 2021, jvalavanis@gmail.com',
+        '%s'#13#10'Version %s'#13#10#13#10'A tool for creating VOXELS for the DelphiDoom engine.'#13#10'© 2013 - 2025, jvalavanis@gmail.com',
         [rsTitle, I_VersionBuilt]
       )
   );
@@ -5801,6 +5807,27 @@ end;
 procedure TForm1.Macros1Click(Sender: TObject);
 begin
   macromenuhistory.RefreshMenuItems;
+end;
+
+procedure TForm1.LDDfile1Click(Sender: TObject);
+var
+  f: TExportLDDForm;
+  ldd: TLDDVoxelConverter;
+begin
+  f := TExportLDDForm.Create(nil);
+  try
+    f.SetModelVoxelParams(fvoxelbuffer, fvoxelsize);
+    f.ShowModal;
+    if f.ModalResult = mrOK then
+    begin
+      ldd := TLDDVoxelConverter.Create(fvoxelbuffer, fvoxelsize, LDDF_BRICK);
+      ldd.Convert;
+      ldd.SaveToLXFML(f.ZIPFileNameEdit.Text);
+      ldd.Free;
+    end;
+  finally
+    f.Free;
+  end;
 end;
 
 end.

@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2019 by Jim Valavanis
+//  Copyright (C) 2013-2025 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -15,7 +15,7 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
+//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 //
 // DESCRIPTION:
@@ -34,6 +34,10 @@ interface
 uses
   Windows,
   Graphics;
+
+type
+  PLongWordArray = ^TLongWordArray;
+  TLongWordArray = array[0..$FFFF] of LongWord;
 
 function StretchClipboardToBitmap(const b: TBitmap): boolean;
 
@@ -85,6 +89,12 @@ type
   end;
 
 function GetIntegerInRange(x, x_lo, x_hi: integer): integer;
+function IntToStrZ4(const x: integer): string;
+
+function IntToStrB4(const x: integer): string;
+
+function RGBSwap(const l: LongWord): LongWord;
+
 
 implementation
 
@@ -186,7 +196,7 @@ var
   fbck: string;
 begin
   if not FileExists(fname) then
-    exit;
+    Exit;
   fbck := fname + '_bak';
   CopyFile(fname, fbck);
 end;
@@ -394,5 +404,34 @@ begin
   else
     Result := x;
 end;
+
+function IntToStrZ4(const x: integer): string;
+begin
+  Result := IntToStr(x);
+  while Length(Result) < 4 do
+    Result := '0' + Result;
+end;
+
+function IntToStrB4(const x: integer): string;
+begin
+  Result := IntToStr(x);
+  if Result = '0' then
+    Result := ' ';
+  while Length(Result) < 4 do
+    Result := ' ' + Result;
+end;
+
+function RGBSwap(const l: LongWord): LongWord;
+var
+  A: packed array[0..3] of byte;
+  tmp: byte;
+begin
+  PLongWord(@A)^ := l;
+  tmp := A[0];
+  A[0] := A[2];
+  A[2] := tmp;
+  Result := PLongWord(@A)^;
+end;
+
 
 end.
