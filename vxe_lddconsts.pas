@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2025 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -3864,6 +3864,13 @@ const
   LDD_STUD_OVER_HEIGHT = 0.178;
   LDD_MAP_STARTX = -0.4;
   LDD_MAP_STARTZ = -0.4;
+
+const
+  LXF_PNGSIZE = 128;
+  LXF_PNGNAME = 'IMAGE100.PNG';
+  LXF_LXFMLNAME = 'IMAGE100.LXFML';
+  LXF_EXTENSION = '.LXF';
+  LXFML_EXTENSION = '.LXFML';
 
 implementation
 

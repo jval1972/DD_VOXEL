@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2025 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -35,6 +35,7 @@ uses
   Windows,
   SysUtils,
   Classes,
+  Graphics,
   vxe_lddconsts,
   voxels;
 
@@ -206,12 +207,13 @@ type
     destructor Destroy; override;
     procedure Convert;
     procedure SaveToLXFML(const fname: string);
+    procedure SaveToLXF(const fname: string);
   end;
 
 implementation
 
 uses
-  vxe_defs, vxe_utils;
+  vxe_defs, vxe_utils, vxe_zipfile, pngimage;
 
 function LDD_ftoa(const x: double; const n, d: integer): string;
 var
@@ -1332,6 +1334,124 @@ begin
   finally
     lst.Free;
   end;
+end;
+
+procedure TLDDVoxelConverter.SaveToLXF(const fname: string);
+var
+  lst: TStringList;
+  pk3: TZipFile;
+  b, b2: TBitmap;
+  png: TPngObject;
+  buf2d: voxelbuffer2d_t;
+  x, y, k: integer;
+  ln, ln1, ln2: PLongWordArray;
+  m: TMemoryStream;
+  idx: integer;
+begin
+  pk3 := TZipFile.Create;
+
+  // Create the LFX Image
+  b := TBitmap.Create;
+  try
+    b.Width := LXF_PNGSIZE;
+    b.Height := LXF_PNGSIZE;
+    b.PixelFormat := pf32bit;
+    b.Canvas.Brush.Style := bsSolid;
+    b.Canvas.Brush.Color := clBlack;
+    b.Canvas.Pen.Style := psSolid;
+    b.Canvas.Pen.Color := clBlack;
+    b.Canvas.FillRect(Rect(0, 0, LXF_PNGSIZE, LXF_PNGSIZE));
+
+    vox_getviewbuffer(lddmgr.vox, lddmgr.voxelsize, @buf2d, vv_front);
+
+    b2 := TBitmap.Create;
+    try
+      b2.Width := lddmgr.voxelsize;
+      b2.Height := lddmgr.voxelsize;
+      b2.PixelFormat := pf32bit;
+      for y := 0 to b2.Height - 1 do
+      begin
+        ln := b2.ScanLine[y];
+        for x := 0 to b2.Width - 1 do
+          ln[x] := RGBSwap(buf2d[x, y]);
+      end;
+
+      b.Canvas.StretchDraw(Rect(0, 0, LXF_PNGSIZE, LXF_PNGSIZE), b2);
+    finally
+      b2.Free;
+    end;
+
+    // Image Mask
+
+    // First Pass: Mark image/voxel voids (i.e. zeroes)
+    for y := 0 to b.Height - 1 do
+    begin
+      ln := b.ScanLine[y];
+      for x := 0 to b.Width - 1 do
+        if ln[x] <> 0 then
+          ln[x] := ln[x] or $FF000000
+    end;
+
+    // Second Pass: Mark image edges
+    for y := 1 to b.Height - 2 do
+    begin
+      ln := b.ScanLine[y];
+      ln1 := b.ScanLine[y - 1];
+      ln2 := b.ScanLine[y + 1];
+      for x := 1 to b.Width - 2 do
+        if ln[x] and $FFFFFF <> 0 then
+        begin
+          if ln[x - 1] = 0 then
+            ln[x - 1] := $FF000000;
+          if ln[x + 1] = 0 then
+            ln[x + 1] := $FF000000;
+          for k := x - 1 to x + 1 do
+          begin
+            if ln1[k] = 0 then
+              ln1[k] := $FF000000;
+            if ln2[k] = 0 then
+              ln2[k] := $FF000000;
+          end;
+        end;
+    end;
+
+    // Third Pass: Draw the edges and complete mask
+    for y := 0 to b.Height - 1 do
+    begin
+      ln := b.ScanLine[y];
+      for x := 0 to b.Width - 1 do
+        if ln[x] = $FF000000 then
+          ln[x] := $FF080808
+        else if ln[x] and $FFFFFF = 0 then
+          ln[x] := $FFFFFF
+        else
+          ln[x] := ln[x] or $FF000000;
+    end;
+
+    png := TPngObject.Create;
+    png.Assign(b);
+    m := TMemoryStream.Create;
+    png.SaveToStream(m);
+    png.Free;
+
+    AddStreamToPK3(pk3, LXF_PNGNAME, m);
+    m.Free;
+  finally
+    b.Free;
+  end;
+
+  lst := TStringList.Create;
+  try
+    GenerateLXFML(lst);
+    idx := pk3.AddFile(LXF_LXFMLNAME);
+    pk3.Data[idx] := lst.Text;
+    pk3.DateTime[idx] := Now();
+  finally
+    lst.Free;
+  end;
+
+  pk3.SaveToFile(fname);
+  pk3.Free;
 end;
 
 initialization

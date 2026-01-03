@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2025 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -1372,7 +1372,7 @@ procedure TForm1.AboutButton1Click(Sender: TObject);
 begin
   InfoMessage(
       Format(
-        '%s'#13#10'Version %s'#13#10#13#10'A tool for creating VOXELS for the DelphiDoom engine.'#13#10'© 2013 - 2025, jvalavanis@gmail.com',
+        '%s'#13#10'Version %s'#13#10#13#10'A tool for creating VOXELS for the DelphiDoom engine.'#13#10'© 2013 - 2026, jvalavanis@gmail.com',
         [rsTitle, I_VersionBuilt]
       )
   );
@@ -5813,6 +5813,7 @@ procedure TForm1.LDDfile1Click(Sender: TObject);
 var
   f: TExportLDDForm;
   ldd: TLDDVoxelConverter;
+  lname: string;
 begin
   f := TExportLDDForm.Create(nil);
   try
@@ -5820,10 +5821,19 @@ begin
     f.ShowModal;
     if f.ModalResult = mrOK then
     begin
-      ldd := TLDDVoxelConverter.Create(fvoxelbuffer, fvoxelsize, LDDF_BRICK);
-      ldd.Convert;
-      ldd.SaveToLXFML(f.ZIPFileNameEdit.Text);
-      ldd.Free;
+      Screen.Cursor := crHourGlass;
+      try
+        ldd := TLDDVoxelConverter.Create(fvoxelbuffer, fvoxelsize, LDDF_BRICK);
+        ldd.Convert;
+        lname := f.ZIPFileNameEdit.Text;
+        if UpperCase(ExtractFileExt(lname)) = UpperCase(LXF_EXTENSION) then
+          ldd.SaveToLXF(lname)
+        else
+          ldd.SaveToLXFML(lname);
+        ldd.Free;
+      finally
+        Screen.Cursor := crDefault;
+      end;
     end;
   finally
     f.Free;

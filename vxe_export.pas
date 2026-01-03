@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2021 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -15,7 +15,7 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
+//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 //
 // DESCRIPTION:
@@ -532,30 +532,6 @@ begin
     columnofs.Free;
     columndata.Free;
     fs.Free;
-  end;
-end;
-
-procedure AddFileToPK3(const pk3: TZipFile; const fname: string);
-var
-  idx: integer;
-  sdata: string;
-  f: TFileStream;
-  i: integer;
-begin
-  if not FileExists(fname) then
-    exit;
-
-  idx := pk3.AddFile(fname);
-  f := TFileStream.Create(fname, fmOpenRead);
-  try
-    SetLength(sdata, f.Size);
-    for i := 1 to Length(sdata) do
-      f.Read(sdata[i], 1);
-    pk3.Data[idx] := sdata;
-    pk3.DateTime[idx] := Now();
-    SetLength(sdata, 0);
-  finally
-    f.Free;
   end;
 end;
 

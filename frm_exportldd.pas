@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2025 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -188,6 +188,8 @@ begin
   uName := Trim(ZipFileNameEdit.Text);
   e := uName <> '';
   OKButton1.Enabled := e;
+  ThickenModelCheckBox.Enabled := not opt_lddfillmodel;
+  GenerateSupportsCheckBox.Enabled := not opt_lddfillmodel;
 end;
 
 procedure TExportLDDForm.SpeedButtonClick(Sender: TObject);
@@ -215,6 +217,7 @@ end;
 procedure TExportLDDForm.FillModelCheckBoxClick(Sender: TObject);
 begin
   opt_lddfillmodel := FillModelCheckBox.Checked;
+  UpdateEnable;
 end;
 
 procedure TExportLDDForm.ThickenModelCheckBoxClick(

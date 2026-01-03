@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 //
 //  DD_VOXEL: DelphiDoom Voxel Editor
-//  Copyright (C) 2013-2019 by Jim Valavanis
+//  Copyright (C) 2013-2026 by Jim Valavanis
 //
 //  This program is free software; you can redistribute it and/or
 //  modify it under the terms of the GNU General Public License
@@ -15,7 +15,7 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
+//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 //
 // DESCRIPTION:
@@ -109,6 +109,10 @@ type
   EZipFileCRCError = class(Exception);
 
 function ZipCRC32(const Data: string): LongWord;
+
+function AddStreamToPK3(const pk3: TZipFile; const entryname: string; const strm: TMemoryStream): boolean;
+
+procedure AddFileToPK3(const pk3: TZipFile; const fname: string);
 
 implementation
 
@@ -504,6 +508,50 @@ begin
   for i := 0 to Length(Data) - 1 do
     Result := (Result shr 8) xor (CRCtable[byte(Result) xor Ord(Data[i + 1])]);
   Result := Result xor $FFFFFFFF;
+end;
+
+function AddStreamToPK3(const pk3: TZipFile; const entryname: string; const strm: TMemoryStream): boolean;
+var
+  idx: integer;
+  bytes: string;
+  pB: PByteArray;
+begin
+  if pk3 <> nil then
+  begin
+    idx := pk3.AddFile(entryname);
+    SetLength(bytes, strm.Size);
+    pB := strm.Memory;
+    Move(pb^, bytes[1], strm.Size);
+    pk3.Data[idx] := bytes;
+    pk3.DateTime[idx] := Now();
+    Result := True;
+  end
+  else
+    Result := False;
+end;
+
+procedure AddFileToPK3(const pk3: TZipFile; const fname: string);
+var
+  idx: integer;
+  sdata: string;
+  f: TFileStream;
+  i: integer;
+begin
+  if not FileExists(fname) then
+    exit;
+
+  idx := pk3.AddFile(fname);
+  f := TFileStream.Create(fname, fmOpenRead);
+  try
+    SetLength(sdata, f.Size);
+    for i := 1 to Length(sdata) do
+      f.Read(sdata[i], 1);
+    pk3.Data[idx] := sdata;
+    pk3.DateTime[idx] := Now();
+    SetLength(sdata, 0);
+  finally
+    f.Free;
+  end;
 end;
 
 end.
